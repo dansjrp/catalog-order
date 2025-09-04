@@ -1,0 +1,119 @@
+<div class="container">
+  <div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <h1>Products</h1>
+    <button class="btn btn-primary" (click)="openProductModal(productModal)">
+      <i class="bi bi-plus"></i>
+      Add Product
+    </button>
+  </div>
+
+  <!-- Products Table -->
+  <div class="table-responsive">
+    <table class="table table-striped table-hover">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>SKU</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products">
+          <td>{{product.name}}</td>
+          <td>{{product.sku}}</td>
+          <td>{{product.price | currency}}</td>
+          <td>{{product.stockQuantity}}</td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="openProductModal(productModal, product)" title="Edit">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" (click)="deleteProduct(product)" title="Delete">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="pagination">
+      <button class="btn btn-outline-primary me-2" [disabled]="currentPage === 1" (click)="onPageChange({ pageIndex: currentPage - 2 })">
+        Previous
+      </button>
+      <button class="btn btn-outline-primary" [disabled]="currentPage === totalPages" (click)="onPageChange({ pageIndex: currentPage })">
+        Next
+      </button>
+    </div>
+    <div class="form-inline">
+      <label class="me-2">Items per page:</label>
+      <select class="form-select form-select-sm" [(ngModel)]="pageSize" (change)="onPageChange({ pageIndex: 0 })">
+        <option [value]="5">5</option>
+        <option [value]="10">10</option>
+        <option [value]="25">25</option>
+        <option [value]="50">50</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Product Modal Template -->
+<ng-template #productModal>
+  <div class="modal-header">
+    <h4 class="modal-title">{{editingProduct ? 'Edit' : 'Add'}} Product</h4>
+    <button type="button" class="btn-close" (click)="modalRef?.hide()"></button>
+  </div>
+  <div class="modal-body">
+    <!-- Error Alert -->
+    <div class="alert alert-danger" *ngIf="errorMessage" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{errorMessage}}
+    </div>
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+      <div class="mb-3">
+        <label class="form-label">Name</label>
+        <input type="text" class="form-control" formControlName="name">
+        <div class="invalid-feedback" *ngIf="productForm.get('name')?.invalid && productForm.get('name')?.touched">
+          Name is required
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">SKU</label>
+        <input type="text" class="form-control" formControlName="sku">
+        <div class="invalid-feedback" *ngIf="productForm.get('sku')?.invalid && productForm.get('sku')?.touched">
+          SKU is required
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Price</label>
+        <input type="number" class="form-control" formControlName="price">
+        <div class="invalid-feedback" *ngIf="productForm.get('price')?.invalid && productForm.get('price')?.touched">
+          <span *ngIf="productForm.get('price')?.errors?.['required']">Price is required</span>
+          <span *ngIf="productForm.get('price')?.errors?.['min']">Price must be greater than or equal to 0</span>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Stock Quantity</label>
+        <input type="number" class="form-control" formControlName="stockQuantity">
+        <div class="invalid-feedback" *ngIf="productForm.get('stockQuantity')?.invalid && productForm.get('stockQuantity')?.touched">
+          <span *ngIf="productForm.get('stockQuantity')?.errors?.['required']">Stock quantity is required</span>
+          <span *ngIf="productForm.get('stockQuantity')?.errors?.['min']">Stock quantity must be greater than or equal to 0</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="modalRef?.hide()" [disabled]="isLoading">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid || isLoading">
+          <span *ngIf="isLoading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+          {{isLoading ? 'Saving...' : 'Save'}}
+        </button>
+      </div>
+    </form>
+  </div>
+</ng-template>
